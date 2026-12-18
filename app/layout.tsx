@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import { Poppins } from 'next/font/google';
 import './globals.css';
 import ChartInit from '@/utils/ChartInit';
-import Footer from '@/components/Footer';
 import SearchBar from '@/components/SearchBar';
 
 export const revalidate = 0;
@@ -50,7 +49,6 @@ export default function RootLayout({
                     <SearchBar />
                     <div>{children}</div>
                 </div>
-                <Footer />
             </body>
         </html>
     );
