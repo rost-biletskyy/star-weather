@@ -1,49 +1,61 @@
 'use client';
-
-import { useSearchParams } from 'next/navigation';
-import { Suspense, useEffect, useState } from 'react';
-import { FaSearch } from 'react-icons/fa';
-import { MdLocationPin } from 'react-icons/md';
-
-const Search = () => {
-    const searchParams = useSearchParams();
-    const [query, setQuery] = useState<string>('');
-
-    useEffect(() => {
-        const defaultValue = searchParams.get('q') || '';
-        setQuery(defaultValue);
-    }, []);
-
+import { Suspense, useTransition } from 'react';
+import { useSearchParams, useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { LuSearch, LuCloud, LuSparkles, LuLoader } from 'react-icons/lu';
+function Search() {
+    const params = useSearchParams();
+    const router = useRouter();
+    const [pending, start] = useTransition();
     return (
         <form
-            action={'/'}
+            role="search"
+            action="/"
             method="get"
-            className="group mx-auto mb-10 mt-4 flex max-w-screen-sm items-center rounded-full bg-gray-700/75 px-5 py-2 focus-within:rounded-lg focus-within:bg-gray-700 md:mb-20 md:text-lg"
+            onSubmit={event => {
+                event.preventDefault();
+                const q = String(new FormData(event.currentTarget).get('q')).trim();
+                if (!q) return;
+                const next = new URLSearchParams(params.toString());
+                next.set('q', q);
+                start(() => {
+                    if (q === params.get('q')) router.refresh();
+                    else router.push(`/?${next.toString()}`);
+                });
+            }}
         >
-            <MdLocationPin />
+            <LuSearch aria-hidden />
             <input
+                key={params.get('q')}
+                type="search"
+                aria-label="City"
                 name="q"
-                type="text"
-                value={query}
-                onChange={e => setQuery(e.target.value)}
-                placeholder="Please type your city name"
-                className="w-full bg-transparent px-3 outline-none"
+                defaultValue={params.get('q') || ''}
                 required
+                pattern=".*\S.*"
+                placeholder="Search for a city…"
             />
-
-            <button>
-                <FaSearch />
+            <button disabled={pending}>
+                {pending ?
+                    <LuLoader className="animate-spin" aria-label="Searching" />
+                :   'Search'}
             </button>
         </form>
     );
-};
-
-const SearchBar = () => {
+}
+export default function SearchBar() {
     return (
-        <Suspense>
-            <Search />
-        </Suspense>
+        <header className="flex flex-wrap items-center justify-between gap-4">
+            <Link href="/" className="brand flex items-center gap-3">
+                <span>
+                    <LuCloud />
+                    <LuSparkles />
+                </span>
+                Star Weather
+            </Link>
+            <Suspense fallback={<div className="h-12" />}>
+                <Search />
+            </Suspense>
+        </header>
     );
-};
-
-export default SearchBar;
+}

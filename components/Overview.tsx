@@ -1,43 +1,41 @@
-import { FaCloud, FaLocationPin } from 'react-icons/fa6';
+import { LuMapPin } from 'react-icons/lu';
 import type { Current } from '@/types/WeatherType';
-import { FaClock, FaThermometerHalf } from 'react-icons/fa';
-import { TbWorldLatitude, TbWorldLongitude } from 'react-icons/tb';
 import type { City } from '@/types/CityType';
-import { MdLocationPin } from 'react-icons/md';
 import LocalDate from './LocalDate';
+import WeatherIcon from './WeatherIcon';
 
-const OverView = ({ data, city }: { data: Current; city: City }) => {
+export default function Overview({ data, city, now, offset }: { data: Current; city: City; now: number; offset: number }) {
+    const condition = data.weather[0];
     return (
-        <div className="rounded-xl bg-gray-800 p-4 md:p-6">
-            <div className="flex justify-between font-medium">
-                <h3 className="text-sm md:text-base mb-3 text-gray-400">
-                    <MdLocationPin className="inline-block" /> {city.name}, {city.country}
-                </h3>
-                <p className="text-xs md:text-sm uppercase text-gray-400">
-                    <FaClock className="mr-1 inline-block" />
-                    <LocalDate date={data.dt * 1000} />
-                </p>
+        <section
+            className="panel hero flex flex-col justify-between gap-4"
+            data-sky={condition.main}
+            data-night={condition.icon.endsWith('n')}
+        >
+            <svg className="hills" viewBox="0 0 440 120" preserveAspectRatio="none" aria-hidden>
+                <path fill="#8dbeee" opacity=".15" d="M0 83 75 63 100 70 183 40 217 51 296 15 327 28 390 8 440 33V120H0Z" />
+                <path fill="#102646" opacity=".42" d="M0 40 58 61 130 51 220 82 300 58 364 63 440 21V120H0Z" />
+                <path fill="#0d1b35" opacity=".5" d="M0 77 95 93 160 81 234 96 330 72 373 77 440 52V120H0Z" />
+            </svg>
+            <div title={`${city.lat.toFixed(3)}°, ${city.lon.toFixed(3)}°`}>
+                <h1 className="flex items-center gap-2">
+                    <LuMapPin className="shrink-0" />
+                    <span>
+                        {city.name}, {city.country}
+                    </span>
+                </h1>
+                <LocalDate now={now} offset={offset} />
             </div>
-            <div className="my-4 flex items-center justify-between">
+            <div className="reading flex items-center justify-between">
                 <div>
-                    <h2 className="text-5xl font-medium md:text-6xl">{data.temp.toFixed(0)}°</h2>
-                    <p className="mt-1 text-gray-400 text-sm md:text-base">
-                        <FaThermometerHalf className="inline-block" /> Feels like: {data.feels_like.toFixed(1)}°
-                    </p>
+                    {Math.round(data.temp)}°<span>C</span>
                 </div>
-                <img
-                    src={`https://openweathermap.org/img/wn/${data.weather[0].icon}@4x.png`}
-                    className="-my-8 size-28 md:-mx-4 md:size-36"
-                />
+                <WeatherIcon condition={condition} />
             </div>
-            <div className="mt-4 flex items-end gap-4 text-gray-400">
-                <p className="mr-auto font-medium capitalize text-gray-300 text-sm md:text-xl">{data.weather[0].description}</p>
-                <p className="text-xs hidden md:text-sm">Lat: {city.lat.toFixed(3)}°</p>
-
-                <p className="text-xs hidden md:text-sm">Lon: {city.lon.toFixed(3)}°</p>
+            <div>
+                <h2>{condition.description}</h2>
+                <p>Feels like {data.feels_like.toFixed(1)}°C</p>
             </div>
-        </div>
+        </section>
     );
-};
-
-export default OverView;
+}

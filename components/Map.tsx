@@ -1,21 +1,16 @@
-interface Props {
-    lat: number;
-    lon: number;
-}
-
-const Map = ({ lat, lon }: Props) => {
+import { LuMap } from 'react-icons/lu';
+export default function Map({ lat, lon }: { lat: number; lon: number }) {
     return (
-        <section>
-            <h3 className="section-title">Wind Map</h3>
-
-            <div className="grayscale hover:grayscale-0 transition-all">
+        <section className="panel wind flex flex-col">
+            <h2>
+                <LuMap />
+                Wind map
+            </h2>
             <iframe
-                className="h-64 md:h-80 w-full overflow-hidden rounded-2xl"
+                title="Interactive wind map"
+                className="w-full flex-1"
                 src={`https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=default&metricTemp=default&metricWind=default&zoom=10&overlay=wind&product=ecmwf&level=surface&lat=${lat}&lon=${lon}&message=true`}
-            ></iframe>
-            </div>
+            />
         </section>
     );
-};
-
-export default Map;
+}
